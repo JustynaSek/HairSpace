@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+backend/data/
+.env
+backend/.env
+*.db
+*.db-shm
+*.db-wal
+*.log
+.DS_Store
