@@ -20,13 +20,25 @@ async function start() {
 
   await app.register(fastifyCookie);
 
+  // Security headers for all responses
+  app.addHook('onSend', async (_request, reply, payload) => {
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('Referrer-Policy', 'no-referrer');
+    reply.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (config.isProd) {
+      reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    return payload;
+  });
+
   // Healthcheck for Fly.io
   app.get('/api/health', async () => ({
     status: 'ok',
     db: path.basename(config.databasePath),
   }));
 
-  await registerAuthRoutes(app);
+  await registerAuthRoutes(app, db);
   await registerSalonRoutes(app, db);
 
   // Serve Angular PWA static files when STATIC_DIR is configured (Docker / Fly.io)

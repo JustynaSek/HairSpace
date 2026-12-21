@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { requireAuth } from '../auth.js';
+import { requireAuth, verifySameOrigin } from '../auth.js';
+import { config } from '../config.js';
 import type { AppointmentRow, ClientRow, SalonServiceRow } from '../db/database.js';
 import { seedDatabaseIfEmpty } from '../db/seed.js';
 
@@ -142,6 +143,7 @@ export async function registerSalonRoutes(
   db: DatabaseSync,
 ): Promise<void> {
   app.register(async (protectedApp) => {
+    protectedApp.addHook('preHandler', verifySameOrigin);
     protectedApp.addHook('preHandler', requireAuth);
 
     // Bootstrap all data
@@ -149,8 +151,11 @@ export async function registerSalonRoutes(
       return loadBootstrap(db);
     });
 
-    // Reset demo data
-    protectedApp.post('/api/reset-demo', async () => {
+    // Reset demo data (disabled in production to prevent accidental data loss)
+    protectedApp.post('/api/reset-demo', async (_request, reply) => {
+      if (config.isProd) {
+        return reply.code(403).send({ error: 'Reset danych demo jest wyłączony na produkcji.' });
+      }
       seedDatabaseIfEmpty(db, true);
       return loadBootstrap(db);
     });

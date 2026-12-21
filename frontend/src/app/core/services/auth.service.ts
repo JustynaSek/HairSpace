@@ -10,6 +10,7 @@ export class AuthService {
 
   readonly state = signal<AuthState>('loading');
   readonly pinRequired = signal(true);
+  readonly allowDemoReset = signal(false);
   readonly error = signal('');
   readonly submitting = signal(false);
 
@@ -18,9 +19,14 @@ export class AuthService {
     this.error.set('');
     try {
       const res = await firstValueFrom(
-        this.http.get<{ authenticated: boolean; pinRequired: boolean }>('/api/auth/status'),
+        this.http.get<{
+          authenticated: boolean;
+          pinRequired: boolean;
+          allowDemoReset?: boolean;
+        }>('/api/auth/status'),
       );
       this.pinRequired.set(res.pinRequired);
+      this.allowDemoReset.set(Boolean(res.allowDemoReset));
       this.state.set(res.authenticated ? 'authenticated' : 'locked');
       return res.authenticated;
     } catch {

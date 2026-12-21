@@ -23,15 +23,15 @@ import { AuthService } from '../../../core/services/auth.service';
           </div>
           <h1 class="mt-4 text-xl font-bold tracking-tight text-ink">Salon Studio</h1>
           <p class="mt-1 text-xs text-muted">
-            Wpisz kod PIN, aby otworzyć swój grafik
+            Wpisz kod PIN lub hasło, aby otworzyć swój grafik
           </p>
         </div>
 
         <form (ngSubmit)="submit()" class="mt-6 space-y-4">
-          <div class="flex justify-center gap-2.5">
-            @for (idx of [0, 1, 2, 3]; track idx) {
+          <div class="flex justify-center gap-2">
+            @for (idx of [0, 1, 2, 3, 4, 5]; track idx) {
               <div
-                class="flex h-12 w-12 items-center justify-center rounded-xl border text-xl font-bold transition"
+                class="flex h-10 w-10 items-center justify-center rounded-xl border text-lg font-bold transition"
                 [class]="
                   pin().length > idx
                     ? 'border-ink bg-ink text-white'
@@ -45,13 +45,12 @@ import { AuthService } from '../../../core/services/auth.service';
 
           <input
             type="password"
-            inputmode="numeric"
             autocomplete="current-password"
             name="pin"
             [ngModel]="pin()"
             (ngModelChange)="onInputChange($event)"
-            placeholder="Wpisz PIN..."
-            class="w-full rounded-xl border border-stoneBorder bg-white px-4 py-2.5 text-center text-sm tracking-[0.35em] text-ink focus:border-ink focus:outline-none"
+            placeholder="Wpisz PIN lub hasło..."
+            class="w-full rounded-xl border border-stoneBorder bg-white px-4 py-2.5 text-center text-sm tracking-[0.25em] text-ink focus:border-ink focus:outline-none"
           />
 
           @if (auth.error()) {
@@ -119,7 +118,7 @@ export class PinLockComponent {
   }
 
   appendDigit(digit: string): void {
-    if (this.pin().length >= 12) return;
+    if (this.pin().length >= 32) return;
     this.pin.update((p) => p + digit);
     this.auth.error.set('');
   }

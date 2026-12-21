@@ -88,6 +88,14 @@ export function openDatabase(dbPath: string): DatabaseSync {
 
     CREATE INDEX IF NOT EXISTS idx_appointments_date ON appointments(date);
     CREATE INDEX IF NOT EXISTS idx_appointments_client ON appointments(client_id);
+
+    CREATE TABLE IF NOT EXISTS auth_lockout (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      failed_attempts INTEGER NOT NULL DEFAULT 0,
+      locked_until INTEGER NOT NULL DEFAULT 0
+    );
+    INSERT OR IGNORE INTO auth_lockout (id, failed_attempts, locked_until)
+    VALUES (1, 0, 0);
   `);
 
   return db;

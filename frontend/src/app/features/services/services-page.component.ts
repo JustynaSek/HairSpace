@@ -7,6 +7,7 @@ import {
   ServiceCategory,
   ServiceColor,
 } from '../../core/models/salon.models';
+import { AuthService } from '../../core/services/auth.service';
 import { SalonStore } from '../../core/services/salon.store';
 import { formatDuration, formatPrice } from '../../core/utils/date.utils';
 
@@ -144,18 +145,20 @@ const DURATION_PRESETS = [30, 45, 60, 90, 120, 150, 180];
         }
       </div>
 
-      <!-- Footer note & demo reset -->
+      <!-- Footer note & demo reset (dev only) -->
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stoneBorder bg-white px-4 py-3 text-xs text-muted">
         <span>
           Zmiana ceny lub czasu usługi nie wpływa na historyczne wizyty klientek.
         </span>
-        <button
-          type="button"
-          (click)="onResetDemo()"
-          class="font-semibold text-ink hover:underline"
-        >
-          Przywróć dane przykładowe
-        </button>
+        @if (auth.allowDemoReset()) {
+          <button
+            type="button"
+            (click)="onResetDemo()"
+            class="font-semibold text-ink hover:underline"
+          >
+            Przywróć dane przykładowe
+          </button>
+        }
       </div>
     </div>
 
@@ -359,6 +362,7 @@ const DURATION_PRESETS = [30, 45, 60, 90, 120, 150, 180];
   `,
 })
 export class ServicesPageComponent {
+  protected readonly auth = inject(AuthService);
   protected readonly store = inject(SalonStore);
   protected readonly categories = SERVICE_CATEGORIES;
   protected readonly colorStyles = SERVICE_COLOR_STYLES;
