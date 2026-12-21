@@ -10,6 +10,7 @@ primary_region = "fra"
   PORT = "3000"
   DATABASE_PATH = "/data/salon.db"
   STATIC_DIR = "/app/public"
+  PUBLIC_URL = "https://hairspace-salon.fly.dev"
 
 [mounts]
   source = "salon_data"

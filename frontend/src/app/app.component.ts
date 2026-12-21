@@ -106,16 +106,23 @@ import { PinLockComponent } from './shared/components/pin-lock/pin-lock.componen
           </div>
 
           @if (auth.pinRequired()) {
-            <button
-              type="button"
-              (click)="onLock()"
-              class="flex w-full items-center justify-center gap-2 rounded-xl border border-stoneBorder px-3 py-2 text-xs font-medium text-muted transition hover:bg-canvas hover:text-ink"
-            >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-              <span>Zablokuj aplikację</span>
-            </button>
+            <div class="space-y-2">
+              @if (auth.userEmail()) {
+                <p class="truncate px-1 text-[11px] text-muted" [title]="auth.userEmail()!">
+                  {{ auth.userEmail() }}
+                </p>
+              }
+              <button
+                type="button"
+                (click)="onLock()"
+                class="flex w-full items-center justify-center gap-2 rounded-xl border border-stoneBorder px-3 py-2 text-xs font-medium text-muted transition hover:bg-canvas hover:text-ink"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <span>{{ auth.googleEnabled() ? 'Wyloguj się' : 'Zablokuj aplikację' }}</span>
+              </button>
+            </div>
           }
         </aside>
 
