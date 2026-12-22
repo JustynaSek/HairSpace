@@ -26,7 +26,7 @@ import { AuthService } from '../../../core/services/auth.service';
             @if (auth.googleEnabled()) {
               Prywatny dostęp — zaloguj się swoim kontem Google
             } @else {
-              Wpisz kod PIN lub hasło, aby otworzyć swój grafik
+              Prywatny dostęp — wpisz hasło, aby otworzyć swój grafik
             }
           </p>
         </div>
@@ -37,7 +37,7 @@ import { AuthService } from '../../../core/services/auth.service';
           </p>
         }
 
-        <!-- Google OAuth Mode -->
+        <!-- Optional Google OAuth Mode -->
         @if (auth.googleEnabled()) {
           <div class="mt-6 space-y-4">
             <a
@@ -52,80 +52,70 @@ import { AuthService } from '../../../core/services/auth.service';
               </svg>
               <span>Zaloguj się przez Google</span>
             </a>
-            <p class="text-center text-[11px] text-muted">
-              Dostęp mają wyłącznie uprawnione konta. Sesja pozostaje aktywna przez 30 dni.
-            </p>
           </div>
         } @else {
-          <!-- Local PIN Fallback Mode -->
+          <!-- Clean Password Login (Keychain / FaceID / Google Password Manager friendly) -->
           <form (ngSubmit)="submit()" class="mt-6 space-y-4">
-            <div class="flex justify-center gap-2">
-              @for (idx of [0, 1, 2, 3, 4, 5]; track idx) {
-                <div
-                  class="flex h-10 w-10 items-center justify-center rounded-xl border text-lg font-bold transition"
-                  [class]="
-                    pin().length > idx
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-stoneBorder bg-canvas/70 text-transparent'
-                  "
-                >
-                  •
-                </div>
-              }
-            </div>
-
+            <!-- Hidden username helps iOS Keychain / Chrome Password Manager save credentials cleanly -->
             <input
-              type="password"
-              autocomplete="current-password"
-              name="pin"
-              [ngModel]="pin()"
-              (ngModelChange)="onInputChange($event)"
-              placeholder="Wpisz PIN lub hasło..."
-              class="w-full rounded-xl border border-stoneBorder bg-white px-4 py-2.5 text-center text-sm tracking-[0.25em] text-ink focus:border-ink focus:outline-none"
+              type="text"
+              name="username"
+              autocomplete="username"
+              value="salon-studio"
+              class="hidden"
+              tabindex="-1"
+              aria-hidden="true"
             />
 
-            <!-- Touch keypad -->
-            <div class="grid grid-cols-3 gap-2 pt-1">
-              @for (digit of ['1', '2', '3', '4', '5', '6', '7', '8', '9']; track digit) {
+            <div>
+              <label for="salon-password" class="mb-1.5 block text-xs font-semibold text-ink">
+                Hasło dostępu
+              </label>
+              <div class="relative">
+                <input
+                  id="salon-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  name="password"
+                  [ngModel]="password()"
+                  (ngModelChange)="onInputChange($event)"
+                  placeholder="Wpisz hasło..."
+                  autofocus
+                  class="w-full rounded-xl border border-stoneBorder bg-white py-3 pl-4 pr-11 text-sm text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none"
+                />
                 <button
                   type="button"
-                  (click)="appendDigit(digit)"
-                  class="flex h-12 items-center justify-center rounded-xl border border-stoneBorder bg-canvas/50 text-base font-semibold text-ink transition hover:bg-canvas active:scale-95"
+                  (click)="showPassword.set(!showPassword())"
+                  class="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition hover:bg-canvas hover:text-ink"
+                  [attr.aria-label]="showPassword() ? 'Ukryj hasło' : 'Pokaż hasło'"
                 >
-                  {{ digit }}
+                  @if (showPassword()) {
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  } @else {
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  }
                 </button>
-              }
-              <button
-                type="button"
-                (click)="clear()"
-                class="flex h-12 items-center justify-center rounded-xl text-xs font-semibold text-muted transition hover:bg-canvas"
-              >
-                Wyczyść
-              </button>
-              <button
-                type="button"
-                (click)="appendDigit('0')"
-                class="flex h-12 items-center justify-center rounded-xl border border-stoneBorder bg-canvas/50 text-base font-semibold text-ink transition hover:bg-canvas active:scale-95"
-              >
-                0
-              </button>
-              <button
-                type="button"
-                (click)="backspace()"
-                class="flex h-12 items-center justify-center rounded-xl text-base font-semibold text-muted transition hover:bg-canvas"
-                aria-label="Usuń cyfrę"
-              >
-                ⌫
-              </button>
+              </div>
             </div>
 
             <button
               type="submit"
-              [disabled]="auth.submitting() || pin().length === 0"
-              class="mt-2 w-full rounded-xl bg-ink py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-neutral-800 disabled:opacity-50"
+              [disabled]="auth.submitting() || password().trim().length === 0"
+              class="w-full rounded-xl bg-ink py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-neutral-800 disabled:opacity-50"
             >
-              {{ auth.submitting() ? 'Sprawdzam...' : 'Odblokuj' }}
+              {{ auth.submitting() ? 'Logowanie...' : 'Zaloguj się' }}
             </button>
+
+            <p class="text-center text-[11px] leading-relaxed text-muted">
+              Po zalogowaniu urządzenie pozostaje zapamiętane przez 30 dni.
+            </p>
           </form>
         }
       </div>
@@ -136,36 +126,22 @@ export class PinLockComponent {
   protected readonly auth = inject(AuthService);
   readonly unlocked = output<void>();
 
-  readonly pin = signal('');
+  readonly password = signal('');
+  readonly showPassword = signal(false);
 
   onInputChange(val: string): void {
-    this.pin.set(val);
-    this.auth.error.set('');
-  }
-
-  appendDigit(digit: string): void {
-    if (this.pin().length >= 32) return;
-    this.pin.update((p) => p + digit);
-    this.auth.error.set('');
-  }
-
-  backspace(): void {
-    this.pin.update((p) => p.slice(0, -1));
-  }
-
-  clear(): void {
-    this.pin.set('');
+    this.password.set(val);
     this.auth.error.set('');
   }
 
   async submit(): Promise<void> {
-    if (!this.pin().trim() || this.auth.submitting()) return;
-    const ok = await this.auth.login(this.pin());
+    if (!this.password().trim() || this.auth.submitting()) return;
+    const ok = await this.auth.login(this.password());
     if (ok) {
-      this.pin.set('');
+      this.password.set('');
       this.unlocked.emit();
     } else {
-      this.pin.set('');
+      this.password.set('');
     }
   }
 }
